@@ -16,12 +16,14 @@ import { apiUrl } from "../../api-origin";
 import { useReportDraft } from "./useReportDraft";
 export function StartIncident({
   mode,
+  liveVoiceEnabled = false,
   samples,
   busy,
   onStart,
   onReset,
 }: {
   mode: string;
+  liveVoiceEnabled?: boolean;
   samples: Sample[];
   busy: boolean;
   onStart: (m: IntakeRequest, file?: File) => Promise<void>;
@@ -108,6 +110,30 @@ export function StartIncident({
               <RotateCcw size={14} /> Reset report
             </button>
           </div>
+          {liveVoiceEnabled && (
+            <div className="voice-entry">
+              <button
+                type="button"
+                className="primary"
+                disabled={
+                  busy ||
+                  capturing ||
+                  !!draft.processing ||
+                  !!text.trim() ||
+                  !!file
+                }
+                onClick={() => void onStart({ liveVoice: true, ...metadata })}
+              >
+                <Radio size={17} /> Start a live voice report
+              </button>
+              <p className="hint">
+                Talk with the coordinator in English, Hindi or Hinglish.
+                Microphone access starts on the next screen. For an existing
+                written or recorded report, start its conversation first and
+                then turn on live voice.
+              </p>
+            </div>
+          )}
           <label className="field">
             What is happening?
             <textarea

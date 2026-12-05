@@ -18,6 +18,7 @@ export function createConfig(env: NodeJS.ProcessEnv = process.env) {
   const projectId = env.GOOGLE_CLOUD_PROJECT ?? "demo-emergency-copilot";
   return {
     cloud,
+    liveVoiceEnabled: mode === "live" && env.LIVE_VOICE_ENABLED === "true",
     mode: mode as "fixture" | "live",
     projectId,
     geminiProjectId: env.GEMINI_PROJECT_ID ?? projectId,

@@ -1,6 +1,19 @@
 import { spawn } from "node:child_process";
 import { localEnvironment } from "./local-env";
-const env = localEnvironment(process.env, process.argv.includes("--live"));
+const voice = process.argv.includes("--voice");
+if (
+  voice &&
+  (!process.env.GEMINI_LIVE_MODEL?.trim() ||
+    !process.env.GEMINI_LIVE_LOCATION?.trim())
+)
+  throw new Error(
+    "Voice mode requires GEMINI_LIVE_MODEL and GEMINI_LIVE_LOCATION in ignored .env.live.",
+  );
+const env = localEnvironment(
+  process.env,
+  voice || process.argv.includes("--live"),
+);
+env.LIVE_VOICE_ENABLED = voice ? "true" : "false";
 const child = spawn(
   "node_modules/.bin/firebase",
   [

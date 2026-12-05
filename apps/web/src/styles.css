@@ -4212,3 +4212,91 @@ fieldset {
   border-color: #dca98b;
   color: #793f25;
 }
+
+/* Live voice controls stay compact beside the incident conversation. */
+.live-voice-panel {
+  margin: 12px 24px;
+  padding: 14px 18px;
+  border: 1px solid #bdcec7;
+  border-radius: 12px;
+  background: #f1f7f3;
+}
+.voice-heading,
+.voice-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.voice-heading span {
+  margin-left: auto;
+  font-size: 13px;
+  color: #466156;
+}
+.voice-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.voice-captions {
+  max-height: 150px;
+  overflow: auto;
+  margin: 10px 0;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.voice-captions p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+.voice-action {
+  font-size: 13px;
+  color: #305c49;
+}
+.voice-error {
+  color: #9b293d;
+}
+.voice-entry {
+  margin-bottom: 18px;
+}
+@media (max-width: 640px) {
+  .live-voice-panel {
+    margin: 8px;
+    padding: 12px;
+  }
+  .voice-heading span {
+    margin-left: 0;
+  }
+}
+
+.voice-guidance {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #cbd6d0;
+  border-radius: 10px;
+  background: #f8faf9;
+  color: #43584e;
+}
+.voice-guidance.microphone-on {
+  background: #e3f3e9;
+  border-color: #83b599;
+  color: #20513b;
+}
+.voice-guidance > svg {
+  flex-shrink: 0;
+}
+.voice-guidance > div {
+  min-width: 0;
+}
+.voice-guidance strong {
+  font-size: 15px;
+}
+.voice-guidance p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}

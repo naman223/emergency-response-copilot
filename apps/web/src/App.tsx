@@ -19,6 +19,7 @@ import { ConversationWorkspace } from "./features/conversation/ConversationWorks
 export default function App() {
   const [recipient, setRecipient] = useState<ResponseService | null>(null);
   const [notificationUnavailable, setNotificationUnavailable] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [ready, setReady] = useState(false),
     [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false),
@@ -92,6 +93,7 @@ export default function App() {
         if (alive) {
           setSamples(v.samples);
           setMode(v.mode);
+          setVoiceEnabled(v.liveVoiceEnabled === true);
         }
       })
       .catch(() =>
@@ -126,7 +128,7 @@ export default function App() {
       });
       update(i);
       setSelected(i.id);
-      setInitial(i.id);
+      setInitial(metadata.liveVoice ? "" : i.id);
       sessionStorage.setItem("copilot-incident", i.id);
     } catch (e) {
       setError((e as Error).message);
@@ -321,12 +323,14 @@ export default function App() {
             id={selected}
             initial={initial === selected}
             mode={mode}
+            voiceEnabled={voiceEnabled}
             onUpdate={update}
           />
         ) : (
           <StartIncident
             key={draftVersion}
             mode={mode}
+            liveVoiceEnabled={voiceEnabled}
             samples={samples}
             busy={busy}
             onStart={submit}

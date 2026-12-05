@@ -158,3 +158,17 @@ it("preserves a saved manual review before AI assessment is available", () => {
   expect(html).toContain("Manually checked door damage.");
   expect(html).not.toContain("Recommendations pending");
 });
+
+it("allows the first text report after voice permission failure without assessing an empty incident", () => {
+  const html = workspace({
+    ...incident,
+    reportText: undefined,
+    intakeChannel: "live_voice",
+  });
+  const composer = html.match(
+    /<textarea[^>]*aria-label="Message the coordinator"[^>]*>/,
+  )?.[0];
+  expect(composer).toBeDefined();
+  expect(composer).not.toContain("disabled");
+  expect(html).not.toContain("Ask the coordinator to review this report");
+});

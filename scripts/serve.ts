@@ -10,6 +10,35 @@ const children = [
     env,
   }),
 ];
+if (process.env.LIVE_VOICE_ENABLED === "true") {
+  const gateway = spawn(
+    process.env.VOICE_PYTHON || "python3",
+    [
+      "-m",
+      "uvicorn",
+      "copilot_voice.server:app",
+      "--app-dir",
+      "apps/voice",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "8183",
+      "--ws-max-size",
+      "16384",
+      "--ws-max-queue",
+      "8",
+      "--no-access-log",
+    ],
+    { stdio: "inherit", env },
+  );
+  gateway.on("error", () => {
+    console.error(
+      "Voice gateway could not start. Check VOICE_PYTHON and install apps/voice/requirements.txt.",
+    );
+    stop();
+  });
+  children.push(gateway);
+}
 let stopping = false;
 function stop() {
   if (stopping) return;

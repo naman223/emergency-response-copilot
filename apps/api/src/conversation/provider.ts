@@ -14,6 +14,9 @@ export type ProviderInput = {
   assessment?: ConversationAssessment;
   sampleId?: string;
   signal: AbortSignal;
+  onStage?: (
+    stage: "drafting_report" | "checking_evidence" | "repairing_report",
+  ) => Promise<void>;
   intake?: import("./intake-policy").IntakePolicy;
 };
 export type ProviderChunk =

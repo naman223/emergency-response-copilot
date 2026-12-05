@@ -45,7 +45,7 @@ test("urgent clarification retains a visible incident report and updates service
     .getByRole("button", { name: "No injuries reported", exact: true })
     .click();
   await expect(
-    page.getByText("Assessment ready", { exact: true }),
+    page.getByText("Ready for human review", { exact: true }),
   ).toBeVisible();
   await expect(report.locator('[data-indicator="injuries"]')).toContainText(
     "No",

@@ -19,7 +19,7 @@ test("urgent intake allows immediate human completion and records a selected sim
     .getByRole("button", { name: "Finish assessment now", exact: true })
     .click();
   await expect(
-    page.getByText("Assessment ready", { exact: true }),
+    page.getByText("Ready for human review", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Finish assessment now" }),
@@ -87,7 +87,7 @@ test("manual finish stops clarification and updates do not restart intake", asyn
     .waitFor();
   await page.getByRole("button", { name: "Finish assessment now" }).click();
   await expect(
-    page.getByText("Assessment ready", { exact: true }),
+    page.getByText("Ready for human review", { exact: true }),
   ).toBeVisible();
   await page
     .getByLabel("Message the coordinator")
@@ -131,7 +131,7 @@ test("officer discusses the report, clarifies, reviews and approves a simulation
     page.getByText(/Can you confirm whether someone is asking for help/).last(),
   ).toBeVisible();
   await page.getByRole("button", { name: "Unknown", exact: true }).click();
-  await expect(page.getByText(/Assessment ready/).last()).toBeVisible();
+  await expect(page.getByText(/Ready for human review/).last()).toBeVisible();
   await page
     .getByRole("button", { name: "Review and decide", exact: true })
     .click();

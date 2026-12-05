@@ -1840,3 +1840,35 @@ it("cancels transient recovery before issuing another model request", async () =
     vi.useRealTimers();
   }
 });
+
+it("keeps finalization drafting compact, reports real phases and retains the complete independent audit", async () => {
+  const context = input();
+  context.intake = { questionsAsked: 2, forceFinish: true };
+  const value = draft();
+  value.reply =
+    "The area is reported secured. Personnel safety remains unknown.";
+  value.question = null as any;
+  value.suggestedReplies = [];
+  value.assessment.indicators.immediateDanger.status = "unknown";
+  transport.responses.push(value, { assessment: {} });
+  const stages: string[] = [];
+  (context as any).onStage = async (stage: string) => {
+    stages.push(stage);
+  };
+  const chunks = await collect(context);
+  const contents = transport.requests[0].contents[0].parts
+    .map((p: any) => p.text)
+    .join("\n");
+  expect(
+    Buffer.byteLength(contents) -
+      Buffer.byteLength(buildConversationContext(context)),
+  ).toBeLessThan(4500);
+  expect(stages).toEqual(["drafting_report", "checking_evidence"]);
+  expect(transport.requests).toHaveLength(2);
+  const audit = JSON.parse(transport.requests[1].contents[0].parts[0].text);
+  expect(audit.sourceContext.messages[0].officer).toBe(report);
+  expect(
+    (chunks.find((c) => c.type === "result") as any).response.assessment
+      .facts[0].evidenceStatus,
+  ).toBe("matched");
+});

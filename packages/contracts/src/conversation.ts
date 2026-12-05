@@ -130,6 +130,9 @@ export type ConversationEvent = { turnId: string; sequence: number } & (
         | "analyzing_report"
         | "receiving_response"
         | "updating_context"
+        | "drafting_report"
+        | "checking_evidence"
+        | "repairing_report"
         | "waiting_for_reply";
     }
   | { type: "delta"; text: string }

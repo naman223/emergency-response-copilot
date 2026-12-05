@@ -231,7 +231,7 @@ for (const pending of [false, true])
         page.getByRole("button", { name: "Record audio", exact: true }),
       ).toBeEnabled();
       await expect(page.getByLabel("What is happening?")).toHaveValue("");
-      await expect(page.getByText("Recording ready to submit.")).toHaveCount(0);
+      await expect(page.getByText("Recording captured.")).toHaveCount(0);
       expect(previews).toBe(0);
     },
   );

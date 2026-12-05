@@ -292,9 +292,14 @@ function causalClaims(text: string) {
     const attack = /चाकू से हमल/iu.test(sentence);
     const cause =
       injury.test(sentence) &&
-      (/\b(?:caused?|causing|result(?:ed|ing|s)? in)\b[^.!?;\n]{0,120}\b(?:injur\w*|wounds?|hurt)\b/i.test(
+      (/\b(?:caused?(?!\s+of\b)|causing|result(?:ed|ing|s)? in)\b[^.!?;\n]{0,120}\b(?:injur\w*|wounds?|hurt)\b/i.test(
         sentence,
       ) ||
+        // A nominal gap such as "Cause of the arm injury" is not a claim.
+        // A predicate assigning that cause still requires affirmative evidence.
+        /\bcause of\b[^.!?;\n]{0,100}\b(?:injur\w*|wounds?|hurt)\b[^.!?;\n]{0,50}\b(?:is|was|were|are)\b(?!\s+(?:unknown|unclear|unconfirmed)\b)/i.test(
+          sentence,
+        ) ||
         /\b(?:injur\w*|wounds?|hurt)\b[^.!?;\n]{0,50}\b(?:from|by|because of|due to)\b/i.test(
           sentence,
         ) ||

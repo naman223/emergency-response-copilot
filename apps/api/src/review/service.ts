@@ -91,6 +91,18 @@ export class ReviewService {
         "REVIEW_ACTION",
         "A review draft can only accompany an approval.",
       );
+      if (
+        request.action === "approve" &&
+        r.liveLease &&
+        r.liveLease.until > Date.now()
+      )
+        requireCondition(
+          r.liveLease.readyContextVersion === r.incident.contextVersion &&
+            r.incident.analysisState === "ready",
+          409,
+          "VOICE_NOT_REVIEWED",
+          "Finish voice intake and review the latest saved report before approving.",
+        );
       const draft = request.draft
         ? this.prepareDraft(request.draft)
         : r.incident.reviewDraft;

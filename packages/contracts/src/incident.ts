@@ -58,6 +58,8 @@ export const incidentSchema = z.strictObject({
   reviewState: z.enum(["pending", "needs_clarification", "approved", "closed"]),
   simulationState: z.enum(["not_started", "completed", "failed"]),
   analysisMode: z.enum(["fixture", "live"]),
+  intakeChannel: z.literal("live_voice").optional(),
+  voiceTurnCount: z.number().int().min(0).max(20).optional(),
   sourceLocation: sourceLocationSchema.optional(),
   locationDescription: z.string().max(500).optional(),
   reportText: z.string().max(2000).optional(),

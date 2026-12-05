@@ -1,3 +1,4 @@
+import { registerLiveRoutes } from "./live/routes";
 import { registerConversationRoutes } from "./conversation/routes";
 import type { ConversationProvider } from "./conversation/provider";
 import { readFile } from "node:fs/promises";
@@ -150,6 +151,7 @@ export async function buildApp(d: AppDependencies) {
   app.get("/api/samples", async () => ({
     samples: await samples(),
     mode: d.config.mode,
+    liveVoiceEnabled: d.config.liveVoiceEnabled,
   }));
   app.get("/api/samples/:sampleId/audio", async (r, reply) => {
     await session(r);
@@ -161,6 +163,7 @@ export async function buildApp(d: AppDependencies) {
       .send(await readFile(resolve(fixtureRoot(), "audio", sampleId + ".wav")));
   });
   registerConversationRoutes(app, d, shutdown.signal);
+  registerLiveRoutes(app, d, shutdown.signal);
   const reportPreview = new ReportPreviewService({
     ...d,
     previewProvider:

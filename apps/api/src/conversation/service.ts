@@ -176,7 +176,11 @@ export class ConversationService {
           requireCondition(
             request!.kind === "initial"
               ? !r.turnIds?.length
-              : !!r.turnIds?.length,
+              : !!r.turnIds?.length ||
+                  (request!.kind === "message" &&
+                    r.incident.intakeChannel === "live_voice" &&
+                    !r.reportText &&
+                    !r.audioKey),
             409,
             "TURN_ORDER",
             "Start with the original report.",
@@ -241,6 +245,10 @@ export class ConversationService {
           analysisState: "processing",
           revision: r.incident.revision + 1,
         };
+        if (!prior && stored.turn.kind === "message" && !r.reportText) {
+          r.reportText = stored.turn.officerText;
+          r.incident.reportText = stored.turn.officerText;
+        }
         if (!prior && stored.turn.kind === "message") {
           r.incident.clarifications = [
             ...(r.incident.clarifications ?? []),
@@ -312,6 +320,7 @@ export class ConversationService {
       };
       const input: ProviderInput = {
         intake,
+        onStage: (stage) => send({ type: "status", stage }),
         report: {
           locationDescription: r.incident.locationDescription,
           sourceLocation: r.incident.sourceLocation,
@@ -473,6 +482,11 @@ export class ConversationService {
       }
       if (response?.assessment) {
         incident.assessment = response.assessment;
+        if (incident.intakeChannel === "live_voice")
+          incident.clarifications = incident.clarifications?.map((entry) => ({
+            ...entry,
+            assessmentState: "included" as const,
+          }));
       }
       if (response?.assessment || stored.turn.kind === "message") {
         incident.contextVersion = (incident.contextVersion ?? 0) + 1;

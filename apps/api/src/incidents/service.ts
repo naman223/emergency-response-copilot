@@ -32,6 +32,12 @@ export type IncidentRecord = {
   attempts: number;
   sampleId?: string;
   lease?: { token: string; until: number };
+  liveLease?: {
+    token: string;
+    until: number;
+    connectionId: string;
+    readyContextVersion?: number;
+  };
   history: Event[];
   decisions: Record<string, { request: string; incident: Incident }>;
 };
@@ -62,9 +68,11 @@ export class IncidentService {
   async create(session: Session, metadata: IntakeRequest, input?: Uint8Array) {
     const { db, audio, config } = this.deps;
     requireCondition(
-      metadata.sampleId
-        ? !metadata.reportText && !input
-        : !!metadata.reportText || !!input,
+      metadata.liveVoice
+        ? config.liveVoiceEnabled && !metadata.sampleId && !input
+        : metadata.sampleId
+          ? !metadata.reportText && !input
+          : !!metadata.reportText || !!input,
       400,
       "INVALID_INPUT",
       "Choose a sample, or provide report text and/or a recording.",
@@ -102,6 +110,7 @@ export class IncidentService {
       reviewState: "pending",
       simulationState: "not_started",
       analysisMode: config.mode,
+      ...(metadata.liveVoice ? { intakeChannel: "live_voice" as const } : {}),
       ...(metadata.reportText ? { reportText: metadata.reportText } : {}),
       ...(metadata.sourceLocation
         ? { sourceLocation: metadata.sourceLocation }

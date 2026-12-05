@@ -41,3 +41,9 @@ local-data/
 *.tfstate
 *.tfstate.*
 !/docs/container-deployment.md
+!/docs/live-voice.md
+
+# Local Python voice runtime
+**/.venv/
+**/__pycache__/
+*.pyc

@@ -29,7 +29,7 @@ test("Chrome recordings reach manual review in fixture mode", async ({
     () => performance.now() - (window as any).recordingStartedAt >= 1000,
   );
   await page.getByRole("button", { name: "Stop recording" }).click();
-  await page.getByText("Recording ready to submit.").waitFor();
+  await page.getByText("Recording captured.").waitFor();
   await page
     .getByRole("button", { name: "Start conversation", exact: true })
     .click();

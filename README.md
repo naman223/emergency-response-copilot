@@ -1,6 +1,6 @@
 # Emergency Response Copilot
 
-An emergency intake prototype for **Sustainability & Social Impact** in Google Cloud AI Builder Cup 2026. Short voice reports become evidence-linked incident briefs for a human reviewer. Every dispatch is simulated; this application does not contact emergency services.
+A human-reviewed incident intake prototype, extended for **Voice-Driven Agentic Workflow Automation** in Build with Google Gemini. Short voice reports become evidence-linked incident briefs for a human reviewer. Every dispatch is simulated; this application does not contact emergency services.
 
 Hosted-demo access is supplied separately with the competition submission. Deployment addresses, account identifiers and operational records are intentionally excluded from this repository. See [deployment guidance](docs/deployment.md) and [publication hygiene](docs/publication-hygiene.md).
 
@@ -18,6 +18,15 @@ Open **http://127.0.0.1:5173**. Click **Start demo session**, then **Start conve
 For free-form Gemini conversations locally, use `npm run dev:live` with the configured ignored `.env.live` and local Google credentials. Firebase data remains in local emulators; Gemini inference uses your privately configured Google Cloud project. See [live setup](docs/development.md#local-app-with-live-gemini). The UI labels the active mode. Fixture mode does not interpret arbitrary text/audio with AI.
 
 Local ports: web 5173, API 8181, Auth emulator 9099, Firestore 8180, Storage 9199. Development listens on loopback. This URL works on the computer running the application; it is not a public judging URL.
+
+## Native live voice extension
+
+The opt-in live voice path uses a Python Google ADK gateway, Gemini Live native
+audio, microphone interruption handling, captions and incident tools. Spoken source
+updates are saved to the same case. The existing evidence-checked assessment and
+human-approved simulated handoff remain authoritative. See [local live voice setup](docs/live-voice.md).
+Recorded audio and text remain available. Actual model access, physical microphone,
+multilingual quality and live latency require validation with your configured model.
 
 ## What works
 

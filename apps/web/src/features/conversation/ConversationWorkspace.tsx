@@ -6,6 +6,7 @@ import type {
   DecisionRequest,
   ReviewDraft,
 } from "@copilot/contracts";
+import { LiveVoicePanel } from "../voice/LiveVoicePanel";
 import { useConversation } from "./useConversation";
 import { ConversationThread } from "./ConversationThread";
 import { MessageComposer } from "./MessageComposer";
@@ -19,13 +20,16 @@ export function ConversationWorkspace({
   id,
   initial,
   mode,
+  voiceEnabled = false,
   onUpdate,
 }: {
   id: string;
   initial: boolean;
   mode: string;
+  voiceEnabled?: boolean;
   onUpdate: (i: Incident) => void;
 }) {
+  const [voiceBusy, setVoiceBusy] = useState(false);
   const [panel, setPanel] = useState<"context" | "review">("review"),
     [showPanel, setShowPanel] = useState(false),
     [saving, setSaving] = useState(false),
@@ -62,6 +66,9 @@ export function ConversationWorkspace({
           receiving_report: "Report received",
           analyzing_report: "Analyzing the report…",
           receiving_response: "Coordinator is responding…",
+          drafting_report: "Drafting the incident report…",
+          checking_evidence: "Checking evidence and consistency…",
+          repairing_report: "Reconciling assessment details…",
           updating_context: "Updating the incident context…",
         };
   async function save(draft: ReviewDraft) {
@@ -229,7 +236,10 @@ export function ConversationWorkspace({
               <button
                 className="secondary"
                 disabled={
-                  assessmentWorking || saving || !chat.snapshot?.turns.length
+                  assessmentWorking ||
+                  voiceBusy ||
+                  saving ||
+                  !chat.snapshot?.turns.length
                 }
                 onClick={() => void chat.finish()}
               >
@@ -237,6 +247,15 @@ export function ConversationWorkspace({
               </button>
             )}
           </div>
+        )}
+        {i && (voiceEnabled || i.intakeChannel === "live_voice") && (
+          <LiveVoicePanel
+            incident={i}
+            enabled={voiceEnabled}
+            disabled={chat.busy || saving}
+            onRefresh={chat.refresh}
+            onBusyChange={setVoiceBusy}
+          />
         )}
         {chat.error && (
           <div className="chat-error" role="alert">
@@ -257,14 +276,18 @@ export function ConversationWorkspace({
             onRetry={(t) => void chat.retry(t)}
           />
         )}
-        {chat.snapshot && !chat.snapshot.turns.length && !chat.busy && (
-          <button
-            className="primary initial-response"
-            onClick={() => void chat.start()}
-          >
-            Ask the coordinator to review this report
-          </button>
-        )}
+        {chat.snapshot &&
+          !chat.snapshot.turns.length &&
+          !chat.busy &&
+          !voiceBusy &&
+          (i?.intakeChannel !== "live_voice" || !!i.reportText) && (
+            <button
+              className="primary initial-response"
+              onClick={() => void chat.start()}
+            >
+              Ask the coordinator to review this report
+            </button>
+          )}
         {closed ? (
           <div className="archived-notice">
             This conversation is read-only. Start a new incident to report more
@@ -275,9 +298,10 @@ export function ConversationWorkspace({
             disabled={
               !chat.snapshot ||
               chat.busy ||
+              voiceBusy ||
               saving ||
-              !last ||
-              last.state === "processing"
+              (!last && i?.intakeChannel !== "live_voice") ||
+              last?.state === "processing"
             }
             suggestions={replies}
             onSend={async (text) => {
@@ -351,7 +375,7 @@ export function ConversationWorkspace({
               <ReviewForm
                 key={i.id}
                 incident={i}
-                busy={saving || chat.busy}
+                busy={saving || chat.busy || voiceBusy}
                 onSave={save}
                 onDecide={decide}
               />
