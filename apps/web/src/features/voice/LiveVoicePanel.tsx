@@ -271,7 +271,11 @@ export function LiveVoicePanel({
         token = await user.getIdToken();
       if (r.closed) return;
       const socket = new WebSocket(
-        voiceSocketUrl(window.location.origin, incident.id),
+        voiceSocketUrl(
+          window.location.origin,
+          incident.id,
+          import.meta.env.VITE_VOICE_ORIGIN,
+        ),
       );
       r.socket = socket;
       const encoder = new PcmEncoder(r.context.sampleRate);

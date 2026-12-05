@@ -1,5 +1,21 @@
-export function voiceSocketUrl(origin: string, id: string) {
-  const url = new URL(`/voice/${encodeURIComponent(id)}`, origin);
+export function voiceSocketUrl(
+  origin: string,
+  id: string,
+  configuredOrigin?: string,
+) {
+  const base = new URL(configuredOrigin?.trim() || origin);
+  if (
+    !["http:", "https:"].includes(base.protocol) ||
+    base.username ||
+    base.password ||
+    base.search ||
+    base.hash ||
+    base.pathname !== "/"
+  )
+    throw Error(
+      "Voice gateway must be an HTTP(S) origin without a path or credentials.",
+    );
+  const url = new URL(`/voice/${encodeURIComponent(id)}`, base);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   return url.href;
 }

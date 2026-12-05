@@ -101,9 +101,18 @@ audio limits, forbidden controls and cleanup. Passing them does not establish ac
 Gemini Live latency, multilingual recognition, physical microphone quality or tool
 ordering on a supported live model. Record these separately before submission.
 
-The Python gateway has its own Dockerfile for a later Cloud Run deployment. Hosting
-must route `/voice` to a WebSocket-capable gateway with the correct Origin and API
-configuration. Existing paused cloud resources are not changed by these files.
+The Python gateway has its own Dockerfile and restricted build context. Build from
+repository root with `docker build --platform linux/amd64 -f apps/voice/Dockerfile .`.
+For cloud hosting, set `VITE_VOICE_ORIGIN` in ignored browser configuration to the
+voice gateway's HTTPS Cloud Run origin. Leave it empty locally to use Vite's proxy.
+Configure the gateway with `COPILOT_API_ORIGIN` pointing to the API, and
+`ALLOWED_ORIGIN` set to the exact hosted website origin. Use a keyless runtime
+identity with Vertex AI access. The API still verifies the forwarded Firebase token
+and owns all persistence; the gateway needs no direct database or bucket access.
+Cloud Run's request timeout must exceed the application's three-minute voice limit.
+Public transport access is required for the browser connection; application auth,
+Origin checks and admission quotas remain mandatory. Keep all actual project IDs,
+service identities and deployment addresses in ignored operator configuration.
 
 References: [ADK custom server](https://adk.dev/live/custom-server/),
 [ADK live events](https://adk.dev/live/events/),

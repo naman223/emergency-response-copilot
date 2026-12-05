@@ -28,3 +28,18 @@ it("uses same-origin voice proxy and never places a token in the URL", () => {
     "ws://127.0.0.1:5173/voice/case",
   );
 });
+
+it("routes cloud voice directly to its configured HTTPS origin without credentials in the URL", () => {
+  expect(
+    voiceSocketUrl("https://hosting.example", "case", "https://voice.example"),
+  ).toBe("wss://voice.example/voice/case");
+  for (const bad of [
+    "https://user:password@voice.example",
+    "https://voice.example?token=secret",
+    "https://voice.example/path",
+    "javascript:alert(1)",
+  ])
+    expect(() =>
+      voiceSocketUrl("https://hosting.example", "case", bad),
+    ).toThrow();
+});

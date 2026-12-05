@@ -1,0 +1,13 @@
+**
+!apps/
+!apps/voice/
+!apps/voice/requirements.txt
+!apps/voice/copilot_voice/
+!apps/voice/copilot_voice/*.py
+**/.env*
+**/*-credentials.json
+**/*service-account*.json
+**/*.pem
+**/*.key
+**/__pycache__/
+**/*.pyc
